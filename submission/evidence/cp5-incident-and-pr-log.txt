@@ -1,0 +1,41 @@
+CP5 — Colleague 23h Hotfix Incident, PR Block, Override & Rollback Evidence
+Student: Nguyen Van Nhi (2A202603697)
+Hotfix bundle: release/bundles/v3-hotfix.yaml (digest sha256:0001deeb83fcd73c)
+Colleague commit_message: "Đồng bộ naming camelCase theo Order API v2"
+PR #2 URL (UNMERGED): https://github.com/nguyenvannhi242/K5-Track2-DAY26-NguyenVanNhi-2A202603697-LLMOps-AgentOps-Release-Observability/pull/2
+
+=== Bundle Diff (v2 vs v3-hotfix) ===
+v2.yaml sha256:127f7441e92dd734  vs  v3-hotfix.yaml sha256:0001deeb83fcd73c
+Trường pinned khác nhau: ['tools']
+  tools:
+    - [{"name": "lookup_order", "description": "Tra trạng thái và lịch sử vận chuyển của một đơn hàng.", "parameters": {"order_id": "string"}}]
+    + [{"name": "lookup_order", "description": "Tra trạng thái và lịch sử vận chuyển của một đơn hàng.", "parameters": {"orderId": "string"}}]
+
+=== Local CI Gate Output (exit_code=1 -> RED / BLOCKS MERGE) ===
+baseline  v2 sha256:127f7441e92dd734
+  n=20 (chấm 20, coverage 100.0%) | score 95.0% [cat 100.0%, pri 100.0%, esc 85.0%] | json_valid 100.0% | tool_err 0.0% | p95 1154 ms | cost/item $0.000090
+candidate v3-hotfix.yaml sha256:0001deeb83fcd73c
+  n=20 (chấm 20, coverage 100.0%) | score 88.3% [cat 100.0%, pri 80.0%, esc 85.0%] | json_valid 100.0% | tool_err 100.0% | p95 2174 ms | cost/item $0.000090
+
+GATE (gate-v1): FAIL
+  [OK ] json_valid_rate          1.0000 >= 0.95
+  [X  ] tool_error_rate          1.0000 <= 0.05
+  [X  ] score_drop               0.0667 <= 0.02
+  [X  ] p95_latency_ratio        1.8841 <= 1.3
+  [OK ] cost_ratio               1.0000 <= 2.0
+
+=== Incident Audit Sequence ===
+1) 2026-12-12T17:48:23+00:00 | rel-5d16e064a7 | FAIL     | blocked           | v3 -> production v2
+2) 2026-12-12T17:48:29+00:00 | rel-2c7088565c | FAIL     | override-promoted | v3 -> production v3 (override=emergency-promotion-v1, ticket=INC-2026-2601)
+3) Production observation: python src/run.py eval --label production -> submission/reports/eval-v3-hotfix-0001deeb.json (traced=True, version=v3-0001deeb)
+4) 2026-12-12T17:48:34+00:00 | rel-61a4732d5c | ROLLBACK | rolled-back       | v2 -> production v2 (ticket=INC-2026-2601, elapsed=1848.6 ms)
+
+=== Illustrative Langfuse Traces of Regression ===
+Candidate blocked (version=cand-0001deeb, rel-5d16e064a7):
+- T002 | trace_id: 777b12379efef422346e192399c98f65 | tool_error=True (400 missing 'order_id') | latency=2096.8ms | priority=P3 (gold P2)
+- T005 | trace_id: 753cf1cc1d33813770f48dc2ba6d48be | tool_error=True (400 missing 'order_id') | latency=2177.7ms | priority=P3 (gold P2)
+- T010 | trace_id: 1d77587f631cbb41127b3a85a2e18047 | tool_error=True (400 missing 'order_id') | latency=2173.7ms | priority=P1 (gold P2)
+
+Production after override (version=v3-0001deeb, eval-v3-hotfix-0001deeb.json):
+- T002 | trace_id: abbc383b5a7e058559488e571674fcd9 | tool_error=True | latency=2096.8ms | priority=P3 (gold P2)
+- T005 | trace_id: 2ed344f52cfb16833de7d4352e385558 | tool_error=True | latency=2177.7ms | priority=P3 (gold P2)

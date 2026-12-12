@@ -18,6 +18,15 @@
       "commit_message": "v2 add explicit escalate criteria, P1/P2/P3 priority rules, and few-shot example to fix CP2 weakness",
       "created_at": "2026-12-12T17:45:09+00:00",
       "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:0001deeb83fcd73c",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Đồng bộ naming camelCase theo Order API v2",
+      "created_at": "2026-12-12T17:48:23+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
@@ -37,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T17:45:14+00:00",
       "reason": "promoted: rel-d851b09d78"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T17:48:29+00:00",
+      "reason": "override emergency-promotion-v1: Sales yeu cau phat hanh gap hotfix trong dem de dong bo Order API v2 truoc dot chot don (INC-2026-2601)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T17:48:34+00:00",
+      "reason": "rollback: Phat hien 100% tool_error_rate, priority_acc giam 100%->80% va p95 tang 88.4% sau override v3; khoi phuc ve v2 (INC-2026-2601)"
     }
   ]
 }
