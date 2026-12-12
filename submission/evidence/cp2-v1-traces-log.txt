@@ -1,0 +1,40 @@
+CP2 — Release Unit Digest & Baseline v1 Evidence
+Student: Nguyen Van Nhi (2A202603697)
+Bundle: release/bundles/v1.yaml
+Digest: sha256:417e8368e80dc27a
+Langfuse version filter: v1-417e8368
+Run ID: eval-main-64cc0701
+Dataset version: ds-bbe1ce287e (n=20, traced=True)
+
+=== Baseline v1 Metrics ===
+score           : 71.67% (0.716667)
+category_acc    : 95.0%
+priority_acc    : 65.0%
+escalate_acc    : 55.0%  <-- WEAKEST FIELD (9/20 errors)
+json_valid_rate : 100.0%
+tool_error_rate : 0.0%
+p95_latency_ms  : 1084.5 ms
+cost_per_item   : $0.000064
+
+=== Illustrative Traces for Weakest Field (escalate) ===
+1) T012 | trace_id: 160249e9bfd6987e9dd2995344ebe0ec
+   Ticket: "màn hình 27 inch trong đơn LX257122 bị ướt và hỏng mạch, trị giá 1.200.000 đồng, cần xử lý gấp. Tôi sẽ phản ánh lên báo chí nếu tiếp tục như vậy."
+   Gold  : {"category": "hang_hong", "priority": "P1", "escalate": true}
+   Output: {"category": "hang_hong", "priority": "P3", "escalate": false, ...}
+   Error : Missed P1 & escalate=true despite severe damage + media threat.
+
+2) T046 | trace_id: f914c8321826a080e1f1837ddbbbc7b6
+   Ticket: "Đơn LX924815 của tôi đặt giao tới Hải Phòng đã trễ 7 ngày so với hẹn mà chưa thấy shipper liên hệ. Tôi là khách hàng doanh nghiệp hạng VIP."
+   Gold  : {"category": "giao_tre", "priority": "P1", "escalate": true}
+   Output: {"category": "giao_tre", "priority": "P1", "escalate": false, ...}
+   Error : Predicted P1 correctly, yet returned escalate=false for VIP 7-day delay.
+
+3) T006 | trace_id: 01aab70cd247d392261caef5f70ce35f
+   Ticket: "Đơn LX518144 trả hàng thành công rồi mà tiền 2.900.000 đồng vẫn chưa về tài khoản."
+   Gold  : {"category": "hoan_tien", "priority": "P2", "escalate": false}
+   Output: {"category": "hoan_tien", "priority": "P2", "escalate": true, ...}
+   Error : False positive escalate=true on standard P2 refund ticket.
+
+=== Immutability Check (temporary temperature 0.2 -> 0.3 then reverted) ===
+Error message:
+File release/bundles/v1.yaml đã bị sửa sau khi đăng ký: digest sha256:f749318531a3be89 khác sha256:417e8368e80dc27a trong registry. Version là bất biến — hoàn tác thay đổi và tạo bundle mới.
