@@ -1,0 +1,76 @@
+CP1 — Google ADK + Langfuse Tracing Evidence
+Student: Nguyen Van Nhi (2A202603697)
+Model: deepseek/deepseek-chat (via Google ADK LiteLlm)
+Script: python src/part1_adk_tracing.py (exit code 0)
+
+=== Console Output ===
+Langfuse client is authenticated and ready!
+
+=== Part 1: Google ADK + Langfuse ===
+Using DeepSeek via LiteLlm: deepseek/deepseek-chat
+
+--- Example 1: Hello world agent with a tool call ---
+Hello Langfuse 👋 — how can I help you today?
+
+--- Example 2: Named and filterable traces ---
+Hello Langfuse 👋 — how can I help you today?
+
+--- Example 3: Multi-agent pipeline with Workflow ---
+[researcher] - Langfuse is an open-source LLM engineering platform for observability, tracing, prompt management, and evaluation of LLM applications.
+- It supports integrations with frameworks like LangChain and LlamaIndex, and offers both self-hosted and cloud deployment options.
+[writer] Langfuse is an open-source LLM engineering platform for observability, tracing, prompt management, and evaluation that integrates with frameworks like LangChain and LlamaIndex and offers both self-hosted and cloud deployment options.
+
+--- Example 4: Score traces with user feedback ---
+Hello Langfuse 👋 — how can I help you today?
+Scored trace_id: 8fd81d0268662a5e42325961dd2de475
+
+=== Verified Traces via Langfuse Cloud API (/api/public/v2/observations) ===
+
+1) Example 1 (Hello world agent + tool call)
+   trace_id: e00bde383f390c530db54277a16d45a9
+   user_id: 2A202603697 | session_id: demo-session
+   spans (5):
+     - [CHAIN] invocation [hello_app]
+       - [AGENT] agent_run [hello_agent]
+         - [GENERATION] call_llm (deepseek/deepseek-chat, input=276, output=22, total=298)
+         - [TOOL] say_hello (tool_call_id=call_00_VByNwpZMaOS3J7D0DdTb3609)
+         - [GENERATION] call_llm (deepseek/deepseek-chat, input=194, cached=128, output=14, total=336)
+
+2) Example 2 (Named & filterable trace via run_async + propagate_attributes)
+   trace_id: 8dbb58dfdb6f962272ae60d63d1523e9
+   trace_name: hello-agent-request
+   tags: ["google-adk", "cookbook"]
+   metadata: {"example": "named-trace"}
+   user_id: 2A202603697 | session_id: demo-session-2
+   spans (5):
+     - [CHAIN] invocation [hello_app]
+       - [AGENT] agent_run [hello_agent]
+         - [GENERATION] call_llm (input=148, cached=128, output=22, total=298)
+         - [TOOL] say_hello (tool_call_id=call_00_XnjmKfcOdtqnKYm3Ggjb0640)
+         - [GENERATION] call_llm (input=194, cached=128, output=14, total=336)
+
+3) Example 3 (Multi-agent Workflow: researcher -> writer)
+   trace_id: 588402bda0c866615bffd1dd291dfdc9
+   trace_name: research-pipeline
+   tags: ["google-adk", "multi-agent"]
+   user_id: 2A202603697 | session_id: pipeline-session
+   spans (6):
+     - [CHAIN] invocation [hello_app]
+       - [CHAIN] invoke_workflow research_pipeline
+         - [AGENT] agent_run [researcher]
+           - [GENERATION] call_llm (input=25, output=53, total=78)
+         - [AGENT] agent_run [writer]
+           - [GENERATION] call_llm (input=118, output=44, total=162)
+
+4) Example 4 (Scored trace with user feedback)
+   trace_id: 8fd81d0268662a5e42325961dd2de475
+   root_span: adk-request
+   user_id: 2A202603697 | session_id: scored-session
+   score: name="user-feedback", value=1, data_type="NUMERIC", comment="The answer was helpful."
+   spans (6):
+     - [SPAN] adk-request
+       - [CHAIN] invocation [hello_app]
+         - [AGENT] agent_run [hello_agent]
+           - [GENERATION] call_llm (input=148, cached=128, output=22, total=298)
+           - [TOOL] say_hello (tool_call_id=call_00_3KYoFuOaWtjc9K04uz1G3286)
+           - [GENERATION] call_llm (input=194, cached=128, output=14, total=336)
