@@ -9,10 +9,19 @@
       "commit_message": "v1 baseline production",
       "created_at": "2026-12-12T17:42:27+00:00",
       "langfuse_version": 1
+    },
+    {
+      "version": 2,
+      "digest": "sha256:127f7441e92dd734",
+      "bundle_path": "release/bundles/v2.yaml",
+      "model": "logix-mini",
+      "commit_message": "v2 add explicit escalate criteria, P1/P2/P3 priority rules, and few-shot example to fix CP2 weakness",
+      "created_at": "2026-12-12T17:45:09+00:00",
+      "langfuse_version": 2
     }
   ],
   "labels": {
-    "production": 1
+    "production": 2
   },
   "label_history": [
     {
@@ -21,6 +30,13 @@
       "to": 1,
       "at": "2026-12-12T17:42:27+00:00",
       "reason": "bootstrap"
+    },
+    {
+      "label": "production",
+      "from": 1,
+      "to": 2,
+      "at": "2026-12-12T17:45:14+00:00",
+      "reason": "promoted: rel-d851b09d78"
     }
   ]
 }
